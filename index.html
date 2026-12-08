@@ -37,7 +37,7 @@ body::after{content:'';position:fixed;inset:0;background-image:url("data:image/s
 .live-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;display:block}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 
-.platform-nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.platform-nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:2px;flex-wrap:wrap}
 .platform-nav::-webkit-scrollbar{display:none}
 .pnav-tab{display:flex;align-items:center;gap:8px;padding:14px 16px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;position:relative;bottom:-1px}
 .pnav-tab:hover{color:var(--text2)}
@@ -233,6 +233,7 @@ body::after{content:'';position:fixed;inset:0;background-image:url("data:image/s
 
 <nav class="platform-nav" role="tablist">
   <div class="pnav-tab active" onclick="showTab('ringkasan')" data-tab="ringkasan" style="--tab-color:var(--gold)"><div class="pnav-icon" style="background:linear-gradient(135deg,var(--gold4),var(--gold))">🎂</div> Ringkasan</div>
+  <div class="pnav-tab" onclick="showTab('riwayat')" data-tab="riwayat" style="--tab-color:var(--gold)"><div class="pnav-icon" style="background:linear-gradient(135deg,var(--gold4),var(--gold))">📅</div> Riwayat Bulanan <span style="font-size:9px;background:var(--gold);color:#1a1612;padding:1px 6px;border-radius:8px;font-weight:700">FILTER</span></div>
   <div class="pnav-tab" onclick="showTab('ig-ontycake')" data-tab="ig-ontycake" style="--tab-color:var(--ig)"><div class="pnav-icon" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888)"><i class="fa-brands fa-instagram" style="color:#fff;font-size:9px"></i></div> IG @ontycake</div>
   <div class="pnav-tab" onclick="showTab('tt-ontycake')" data-tab="tt-ontycake" style="--tab-color:var(--tt)"><div class="pnav-icon" style="background:#000;border:1px solid #333"><i class="fa-brands fa-tiktok" style="color:#fff;font-size:9px"></i></div> TT @ontycake</div>
   <div class="pnav-tab" onclick="showTab('yt')" data-tab="yt" style="--tab-color:var(--yt)"><div class="pnav-icon" style="background:var(--yt)"><i class="fa-brands fa-youtube" style="color:#fff;font-size:9px"></i></div> YouTube</div>
@@ -849,6 +850,63 @@ body::after{content:'';position:fixed;inset:0;background-image:url("data:image/s
 </div>
 
 
+<!-- ══════ TAB: RIWAYAT BULANAN ══════ -->
+<div id="tab-riwayat" class="tab-page">
+  <style>
+  .hist-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+  .hist-chip{cursor:pointer;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);padding:8px 16px;border-radius:999px;font-size:12px;font-weight:600;font-family:inherit;transition:all .15s}
+  .hist-chip:hover{border-color:var(--gold);color:var(--text)}
+  .hist-chip.on{background:linear-gradient(135deg,var(--gold4),var(--gold));color:#1a1612;border-color:var(--gold)}
+  .hist-plat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+  .hist-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:16px;border-top:3px solid var(--pc,var(--gold))}
+  .hist-card h4{font-size:12.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .hist-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text3)}
+  .hist-row:last-child{border-bottom:none}
+  .hist-row b{font-size:14px;color:var(--text);font-weight:600}
+  .hist-d{font-size:10.5px;margin-left:6px;font-weight:600}
+  .hist-d.up{color:var(--green)}.hist-d.dn{color:var(--red)}.hist-d.na{color:var(--text3);font-weight:400}
+  .hist-wrap{overflow-x:auto;margin-bottom:22px}
+  .hist-tbl{width:100%;border-collapse:collapse;font-size:11.5px;min-width:640px}
+  .hist-tbl th{text-align:right;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap}
+  .hist-tbl th:first-child,.hist-tbl td:first-child{text-align:left}
+  .hist-tbl td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--text2);text-align:right;white-space:nowrap}
+  .hist-tbl tr.grp td{background:var(--bg4);color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;text-align:left}
+  .hist-tbl .sel{background:rgba(232,184,109,.10);color:var(--text);font-weight:600}
+  .hist-tl{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);line-height:1.6}
+  .hist-tl:last-child{border-bottom:none}
+  .hist-tl b{min-width:78px;color:var(--gold)}
+  </style>
+
+  <div class="sec-hdr"><div class="sec-title">Riwayat Bulanan — Filter Bulan Sebelumnya (Juni – November 2026)</div></div>
+  <div class="alert-banner alert-taro">
+    <i class="fa-solid fa-clock-rotate-left"></i>
+    <div>Pilih bulan untuk melihat kondisi ekosistem Onty pada bulan itu beserta perubahannya dibanding bulan sebelumnya. Angka diambil dari file data yang sudah pernah dikirim dan sudah dimuat di dashboard bulanan sebelumnya. Bulan = <strong>bulan data</strong> (mis. "Oktober" = data aktual Oktober 2026, yang dulu dipakai untuk dashboard November). Tanda "—" berarti angka bulan itu tidak tercatat di dashboard sebelumnya. Tab lain di dashboard ini tetap menampilkan data November 2026.</div>
+  </div>
+
+  <div class="hist-chips" id="histChips"></div>
+  <div id="histDetail"></div>
+
+  <div class="panel" style="margin-bottom:22px">
+    <div class="panel-hdr"><i class="fa-solid fa-table"></i> Tabel Perbandingan Semua Bulan</div>
+    <div class="hist-wrap"><table class="hist-tbl" id="histTable"></table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-hdr"><i class="fa-solid fa-heart-pulse"></i> Skor Kesehatan Ekosistem per Platform</div>
+      <div class="chart-wrap h260"><canvas id="chartHistScore"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr"><i class="fa-solid fa-users"></i> Total Followers Ekosistem (5 Akun)</div>
+      <div class="chart-wrap h260"><canvas id="chartHistTotal"></canvas></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:22px">
+    <div class="panel-hdr"><i class="fa-solid fa-eye"></i> Views/Tayangan per Platform (Skala Log)</div>
+    <div class="chart-wrap h260"><canvas id="chartHistViews"></canvas></div>
+  </div>
+</div>
+
 <!-- ══════ TAB: ANALISIS AI ══════ -->
 <div id="tab-ai" class="tab-page">
   <div class="sec-hdr"><div class="sec-title">Analisis Mendalam dengan AI — Data November & Strategi Desember 2026</div></div>
@@ -1005,6 +1063,108 @@ Onty sendiri sedang dalam fase normalisasi setelah lonjakan viral Oktober, denga
 Berikan ANALISIS STRATEGIS dalam Bahasa Indonesia: (1) seberapa mendesak Onty perlu bergerak di ranah gifting season mengingat Harvest baru memulai "Wonderland of Joy" — apakah first-mover lokal masih memungkinkan, (2) pelajaran konkret dari daya tahan kampanye "Sobek Bareng Bestie" Sari Roti (bertahan viral 2+ bulan) yang bisa diterapkan untuk kampanye Hampers Onty agar tidak hanya viral sesaat, (3) bagaimana memanfaatkan celah Holland Bakery yang belum masuk ranah hampers sebagai ruang diferensiasi Onty. Maksimal 400 kata.`
 };
 
+// ══════ RIWAYAT BULANAN ══════
+const HM=['Juni','Juli','Agustus','September','Oktober','November'];
+const HD={
+ ig:  {f:[47018,47151,47322,47402,47579,47624],v:[697137,623975,675615,578994,1127231,574732],x:[null,3630,5169,3846,78178,7948],s:[86,68,88,74,97,68]},
+ tt:  {f:[9119,9132,9189,9256,9331,9415],v:[null,34840,84837,73939,75681,62078],x:[null,null,80,123,214,282],s:[38,25,82,70,74,68]},
+ yt:  {f:[7661,7655,7643,7647,7642,7634],v:[17800,17006,18446,13042,9789,8700],x:[83.0,72.9,72.1,47.2,31.3,28.4],s:[40,36,42,34,24,30]},
+ igbc:{f:[2554,2664,2733,2806,2867,2910],v:[100600,111774,84726,87134,null,76376],x:[],s:[55,65,55,62,60,63]},
+ ttbc:{f:[396,391,538,635,676,710],v:[830,571,64859,40400,31300,24400],x:[],s:[10,4,72,58,48,44]}
+};
+const HC={
+ 'Delizia Bakery':[15800,16100,16400,16800,17100,17200],
+ 'Sari Roti':[null,null,null,439000,439000,438000],
+ 'The Harvest':[null,null,null,750000,752000,754000],
+ 'Holland Bakery':[null,null,null,504000,505000,506000]
+};
+const HP=[
+ {k:'ig',n:'IG @ontycake',ic:'📸',c:'#e1306c',vl:'Views (30 hr)',xl:'Interaksi',xs:''},
+ {k:'tt',n:'TikTok @ontycake',ic:'🎵',c:'#45d0d8',vl:'Video views',xl:'Shares',xs:''},
+ {k:'yt',n:'YouTube',ic:'▶️',c:'#ff8080',vl:'Views',xl:'Waktu tonton',xs:' jam'},
+ {k:'igbc',n:'IG Baking Class',ic:'📚',c:'#3ecb82',vl:'Tayangan',xl:null,xs:''},
+ {k:'ttbc',n:'TikTok Baking Class',ic:'🎓',c:'#4eca8b',vl:'Views',xl:null,xs:''}
+];
+const HN=[
+ {t:'Dasar & awal Taste of Taro',s:'TikTok Baking Class kolaps (views 830, -97,7% vs Mei). YouTube views -28% karena minim publikasi, shares TikTok @ontycake -57%. Google Trends "taro bun" Jateng berstatus Breakout, jadi dasar peluncuran Taste of Taro. Delizia (15,8K IG) meraih 811K views dari satu produk hero.'},
+ {t:'Engagement turun saat launching Taro',s:'IG views -10,6%, reach -23,2%, interaksi -26,8%; TikTok @ontycake views -49,2%. Satu video YouTube diblokir di sebagian wilayah. Tren "roti merdeka" +400% dan "roti ketawa" +700%. Delizia viral 998K views lewat konten humor/relatable.'},
+ {t:'Pemulihan besar — kampanye Merdeka',s:'TikTok @ontycake views +143,5%, TikTok Baking Class melonjak +11.262% (571→64.859), interaksi IG +42,4%. Konten guerrilla "Merdeka = Bebas Bermimpi" jadi pendorong viral. Google Trends "raisin roll" Breakout memicu fokus Roti Geloong.'},
+ {t:'Normalisasi pasca-viral',s:'IG views -14,3%, interaksi -25,6%; TikTok views -12,9% tetapi shares +53,75% dan net growth +52,8%. YouTube menerima teguran pedoman komunitas (16 Sep), views -29,3%. Tren "Sari Roti"/"roti kasur" SI 90-100 jadi dasar fokus Roti Kasur.'},
+ {t:'Lonjakan IG @ontycake',s:'IG views +94,7% (1,13 juta) dan interaksi +1.933% (78.178), penyebab konten spesifik belum teridentifikasi. YouTube tanpa video baru, views -24,9%. Sari Roti "Sobek Bareng Bestie" tembus 2,5 juta views; choco mint Breakout di Google Trends.'},
+ {t:'Normalisasi & sinyal hampers',s:'IG views -49% (masih ±2x baseline September); TikTok views -17,9% namun shares +31,8%. YouTube aktif lagi dengan "Ep. 3 Teman Inspiratif". Sinyal hampers organik muncul di IG (Hampers New Year 54 interaksi, gift wrapping 52). Harvest mulai "Wonderland of Joy".'}
+];
+let histSel='all';
+const hf=n=>n==null?'—':n.toLocaleString('id-ID');
+function hdelta(cur,prev,mode,suf){
+  if(cur==null||prev==null||prev===0&&mode==='p')return '<span class="hist-d na">vs bln lalu: —</span>';
+  const d=mode==='p'?(cur-prev)/prev*100:cur-prev;
+  const cls=d>0?'up':d<0?'dn':'na';
+  const sg=d>0?'+':'';
+  const txt=mode==='p'?sg+d.toLocaleString('id-ID',{maximumFractionDigits:1})+'%':sg+d.toLocaleString('id-ID',{maximumFractionDigits:1})+(suf||'');
+  return '<span class="hist-d '+cls+'">'+(d>0?'▲ ':d<0?'▼ ':'')+txt+'</span>';
+}
+function histTotals(){return HM.map((_,i)=>['ig','tt','yt','igbc','ttbc'].reduce((a,k)=>a+HD[k].f[i],0));}
+function renderHist(sel){
+  histSel=sel;
+  const tot=histTotals();
+  // chips
+  let ch='<button class="hist-chip'+(sel==='all'?' on':'')+'" onclick="renderHist(\'all\')">Semua Bulan</button>';
+  HM.forEach((m,i)=>{ch+='<button class="hist-chip'+(sel===i?' on':'')+'" onclick="renderHist('+i+')">'+m+'</button>';});
+  document.getElementById('histChips').innerHTML=ch;
+  // detail
+  let h='';
+  if(sel==='all'){
+    h+='<div class="panel" style="margin-bottom:22px"><div class="panel-hdr"><i class="fa-solid fa-timeline"></i> Sorotan Tiap Bulan</div>';
+    HM.forEach((m,i)=>{h+='<div class="hist-tl"><b>'+m+'</b><div><strong>'+HN[i].t+'.</strong> '+HN[i].s+'</div></div>';});
+    h+='</div>';
+  }else{
+    const i=sel,p=i>0?i-1:null;
+    h+='<div class="alert-banner alert-raisin"><i class="fa-solid fa-calendar-day"></i><div><strong>'+HM[i]+' 2026 — '+HN[i].t+'.</strong> '+HN[i].s+'</div></div>';
+    h+='<div class="kpi-grid" style="margin-bottom:18px"><div class="kpi" style="--kpi-color:var(--gold)"><div class="kpi-val">'+hf(tot[i])+'</div><div class="kpi-lbl">Total Followers Ekosistem</div><div class="kpi-tag t-info">'+(p===null?'Bulan data awal':hdelta(tot[i],tot[p],'a',' followers'))+'</div></div></div>';
+    h+='<div class="hist-plat">';
+    HP.forEach(pl=>{
+      const d=HD[pl.k];
+      h+='<div class="hist-card" style="--pc:'+pl.c+'"><h4>'+pl.ic+' '+pl.n+'</h4>';
+      h+='<div class="hist-row"><span>Followers</span><span><b>'+hf(d.f[i])+'</b>'+(p===null?'':hdelta(d.f[i],d.f[p],'a'))+'</span></div>';
+      h+='<div class="hist-row"><span>'+pl.vl+'</span><span><b>'+hf(d.v[i])+'</b>'+(p===null?'':hdelta(d.v[i],d.v[p],'p'))+'</span></div>';
+      if(pl.xl){h+='<div class="hist-row"><span>'+pl.xl+'</span><span><b>'+(d.x[i]==null?'—':hf(d.x[i])+pl.xs)+'</b>'+(p===null?'':hdelta(d.x[i],d.x[p],'p'))+'</span></div>';}
+      h+='<div class="hist-row"><span>Skor platform</span><span><b>'+d.s[i]+'</b>'+(p===null?'':hdelta(d.s[i],d.s[p],'a',' poin'))+'</span></div></div>';
+    });
+    h+='</div>';
+    h+='<div class="panel" style="margin-bottom:22px"><div class="panel-hdr"><i class="fa-solid fa-chess"></i> Followers Kompetitor — '+HM[i]+'</div><table class="kw-table"><thead><tr><th>Brand</th><th>Followers</th><th>Perubahan</th></tr></thead><tbody>';
+    Object.keys(HC).forEach(b=>{const a=HC[b];h+='<tr><td>'+b+'</td><td>'+hf(a[i])+'</td><td>'+(p===null?'—':hdelta(a[i],a[p],'a'))+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  document.getElementById('histDetail').innerHTML=h;
+  // tabel
+  const th=(m,i)=>'<th'+(sel===i?' class="sel"':'')+'>'+m+'</th>';
+  let t='<thead><tr><th>Metrik</th>'+HM.map(th).join('')+'</tr></thead><tbody>';
+  const row=(lab,arr,fmt)=>{t+='<tr><td>'+lab+'</td>'+arr.map((v,i)=>'<td'+(sel===i?' class="sel"':'')+'>'+(v==null?'—':(fmt?fmt(v):hf(v)))+'</td>').join('')+'</tr>';};
+  const grp=g=>{t+='<tr class="grp"><td colspan="7">'+g+'</td></tr>';};
+  grp('Followers / Subscribers');
+  row('Total ekosistem',tot);
+  HP.forEach(pl=>row(pl.n,HD[pl.k].f));
+  grp('Views & Interaksi');
+  HP.forEach(pl=>row(pl.n+' — '+pl.vl,HD[pl.k].v));
+  row('IG — Interaksi',HD.ig.x);
+  row('TikTok — Shares',HD.tt.x);
+  row('YouTube — Waktu tonton (jam)',HD.yt.x);
+  grp('Skor Platform (0-100)');
+  HP.forEach(pl=>row(pl.n,HD[pl.k].s));
+  grp('Followers Kompetitor');
+  Object.keys(HC).forEach(b=>row(b,HC[b]));
+  t+='</tbody>';
+  document.getElementById('histTable').innerHTML=t;
+  // charts — titik bulan terpilih dibesarkan
+  const pr=c=>HM.map((_,i)=>sel===i?7:3);
+  const lineDs=(label,data,color)=>({label:label,data:data,borderColor:color,backgroundColor:color,tension:.3,pointRadius:pr(),pointBackgroundColor:color,borderWidth:2,spanGaps:false});
+  const lg={display:true,position:'bottom',labels:{color:T2,font:{size:10},boxWidth:9,padding:10}};
+  const sc=(extra)=>({x:{ticks:{color:T,font:{size:10}},grid:{color:G}},y:Object.assign({ticks:{color:T,font:{size:10}},grid:{color:G}},extra||{})});
+  mk('chartHistScore',{type:'line',data:{labels:HM,datasets:HP.map(pl=>lineDs(pl.n,HD[pl.k].s,pl.c))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:lg,tooltip:TT},scales:sc({min:0,max:100})}});
+  mk('chartHistTotal',{type:'line',data:{labels:HM,datasets:[Object.assign(lineDs('Total followers',tot,'#e8b86d'),{fill:true,backgroundColor:'rgba(232,184,109,.08)'})]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>' '+c.raw.toLocaleString('id-ID')+' followers'}}},scales:sc({suggestedMin:66000,suggestedMax:68500,ticks:{color:T,font:{size:10},callback:v=>(v/1000).toFixed(1)+'K'}})}});
+  mk('chartHistViews',{type:'line',data:{labels:HM,datasets:HP.map(pl=>lineDs(pl.n,HD[pl.k].v,pl.c))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:lg,tooltip:{...TT,callbacks:{label:c=>' '+c.dataset.label+': '+(c.raw==null?'—':c.raw.toLocaleString('id-ID'))}}},scales:sc({type:'logarithmic',ticks:{color:T,font:{size:10},callback:v=>v>=1000?(v/1000)+'K':v}})}});
+}
+
 async function runAI(type){
   const loading=document.getElementById('aiLoading');
   const result=document.getElementById('aiResult');
@@ -1034,6 +1194,7 @@ async function runAI(type){
 document.addEventListener('DOMContentLoaded',()=>{
   stamp();
   initCharts();
+  renderHist('all');
 });
 </script>
 </body>
